@@ -13,7 +13,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   intl:   supabase_flutter: ^2.8.4
-
+  http: ^1.2.2
 dev_dependencies:
   flutter_test:
     sdk: flutter
