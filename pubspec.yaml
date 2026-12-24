@@ -1,19 +1,21 @@
 
 name: aivora
 description: AIVORA Multilingual AI Assistant
-publish_to: none
+publish_to: 'none'
 version: 1.0.0+1
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
 
-dependencies:supabase_flutter: ^2.12.0
+dependencies:
   flutter:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  intl:   supabase_flutter: ^2.8.4
+  supabase_flutter: ^2.12.0
+  intl: ^0.20.2
   http: ^1.2.2
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
@@ -21,3 +23,4 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+
