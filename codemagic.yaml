@@ -27,3 +27,4 @@ workflows:
 
     artifacts:
       - build/ios/iphoneos/*.app
+
