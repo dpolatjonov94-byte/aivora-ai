@@ -1,16 +1,16 @@
 
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
   await Supabase.initialize(
     url: 'https://xdunqolbjfyeinuhdgew.supabase.co',
-    anonKey: sb_publishable_lOsius-XRZUd1VDyShCXhQ_mXTUNR2z
+    publishableKey: 'sb_publishable_lOsius-XRZUd1VDyShCXhQ_mXTUNR2z',
   );
 
   runApp(const AivoraApp());
-}
 }
 
 class AivoraApp extends StatelessWidget {
@@ -19,12 +19,13 @@ class AivoraApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      debugShowCheckedModeBanner: false,
       title: 'AIVORA',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData.dark().copyWith(
         scaffoldBackgroundColor: const Color(0xFF080B14),
-        colorScheme: const ColorScheme.dark(
-          primary: Color(0xFF8B5CF6),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF8B5CF6),
+          brightness: Brightness.dark,
         ),
       ),
       home: const HomePage(),
@@ -42,15 +43,54 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   final controller = TextEditingController();
   final messages = <String>[];
+  bool loading = false;
 
-  void sendMessage() {
-    final text = controller.text.trim();
-    if (text.isEmpty) return;
+  Future<void> sendMessage() async {
+    final question = controller.text.trim();
+    if (question.isEmpty || loading) return;
+
+    controller.clear();
 
     setState(() {
-      messages.add(text);
-      controller.clear();
+      messages.add('Siz: $question');
+      loading = true;
     });
+
+    try {
+      final response = await Supabase.instance.client.functions.invoke(
+        'bright-processor',
+        body: {'message': question},
+      );
+
+      final data = response.data;
+      final answer = data is Map
+          ? (data['reply'] ?? data['answer'] ?? data['message'] ?? data.toString()).toString()
+          : data.toString();
+
+      if (!mounted) return;
+
+      setState(() {
+        messages.add('AIVORA: $answer');
+      });
+    } catch (e) {
+      if (!mounted) return;
+
+      setState(() {
+        messages.add('AIVORA: Xatolik yuz berdi. Server ulanishini tekshiring.');
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          loading = false;
+        });
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
   }
 
   @override
@@ -72,17 +112,17 @@ class _HomePageState extends State<HomePage> {
       ),
       body: Column(
         children: [
-          const SizedBox(height: 35),
+          const SizedBox(height: 25),
           const Icon(
             Icons.auto_awesome,
-            size: 65,
+            size: 60,
             color: Color(0xFF9B7BFF),
           ),
-          const SizedBox(height: 15),
+          const SizedBox(height: 12),
           const Text(
             'Hello, I am AIVORA',
             style: TextStyle(
-              fontSize: 25,
+              fontSize: 24,
               fontWeight: FontWeight.bold,
             ),
           ),
@@ -91,19 +131,26 @@ class _HomePageState extends State<HomePage> {
             'Your multilingual AI assistant',
             style: TextStyle(color: Colors.white60),
           ),
-          const SizedBox(height: 25),
+          const SizedBox(height: 15),
           Expanded(
             child: ListView.builder(
               padding: const EdgeInsets.all(16),
               itemCount: messages.length,
               itemBuilder: (context, index) {
+                final isUser = messages[index].startsWith('Siz:');
+
                 return Align(
-                  alignment: Alignment.centerRight,
+                  alignment: isUser
+                      ? Alignment.centerRight
+                      : Alignment.centerLeft,
                   child: Container(
+                    constraints: const BoxConstraints(maxWidth: 300),
                     margin: const EdgeInsets.only(bottom: 12),
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF5141A5),
+                      color: isUser
+                          ? const Color(0xFF5141A5)
+                          : const Color(0xFF171D2D),
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Text(messages[index]),
@@ -112,6 +159,11 @@ class _HomePageState extends State<HomePage> {
               },
             ),
           ),
+          if (loading)
+            const Padding(
+              padding: EdgeInsets.all(8),
+              child: Text('AIVORA is thinking...'),
+            ),
           Padding(
             padding: const EdgeInsets.all(16),
             child: Row(
@@ -133,7 +185,7 @@ class _HomePageState extends State<HomePage> {
                 ),
                 const SizedBox(width: 10),
                 IconButton(
-                  onPressed: sendMessage,
+                  onPressed: loading ? null : sendMessage,
                   icon: const Icon(Icons.send),
                   color: Colors.white,
                   style: IconButton.styleFrom(
