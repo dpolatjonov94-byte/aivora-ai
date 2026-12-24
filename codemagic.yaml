@@ -1,3 +1,4 @@
+
 workflows:
   aivora-ios:
     name: AIVORA iOS Build
@@ -9,6 +10,9 @@ workflows:
       xcode: latest
 
     scripts:
+      - name: Generate iOS project
+        script: flutter create --platforms=ios .
+
       - name: Get Flutter packages
         script: flutter pub get
 
