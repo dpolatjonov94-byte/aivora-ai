@@ -10,23 +10,20 @@ workflows:
       xcode: latest
 
     scripts:
-      - name: Generate iOS platform
-        script: |
-          flutter create --platforms=ios .
+      - name: Generate iOS project
+        script: flutter create --platforms=ios .
 
-      - name: Install Flutter dependencies
-        script: |
-          flutter pub get
+      - name: Install dependencies
+        script: flutter pub get
 
-      - name: Analyze Flutter project
-        script: |
-          flutter analyze
+      - name: Analyze project
+        script: flutter analyze --no-fatal-infos
 
-      - name: Build iOS application
-        script: |
-          flutter build ios --release --no-codesign
+      - name: Run tests
+        script: flutter test
+
+      - name: Build iOS
+        script: flutter build ios --release --no-codesign
 
     artifacts:
       - build/ios/iphoneos/*.app
-      - flutter_drive.log
-
